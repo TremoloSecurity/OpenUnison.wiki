@@ -98,7 +98,7 @@ spec:
   - name: OU_JDBC_VALIDATION
     value: SELECT 1
   - name: OU_OIDC_OPENSHIFT_REIDRECT
-    value: https://console-openshift-console.apps.mydomdain.com/oauth2callback/openunison
+    value: https://oauth-openshift.apps.mydomdain.com/oauth2callback/openunison
   - name: OU_QUARTZ_DIALECT
     value: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
   - name: OU_QUARTZ_MASK
