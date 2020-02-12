@@ -84,7 +84,7 @@ spec:
   - SMTP_PASSWORD
   non_secret_data:
   - name: REG_CRED_USER
-    value: mlbiamts
+    value: xyz
   - name: OPENSHIFT_CONSOLE_URL
     value: https://console-openshift-console.apps.mydomdain.com
   - name: OU_HIBERNATE_DIALECT
