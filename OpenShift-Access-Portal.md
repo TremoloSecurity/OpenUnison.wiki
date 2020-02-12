@@ -482,13 +482,13 @@ At this point you will be provisioned to the `cluster-admins` group in OpenShift
 2. Go to `Administration` -> `Cluster Settings` -> `Global Configuration` -> `OAth`
 3. Under `Identity Providers` click `Add` and choose `OpenID Connect`
 
-Use this table to fill in the respnonses:
+Use this table to fill in the responses:
 
 | Option   | Value |
 | -------- | ----- |
-| ClientID | |
-| Client Secret | |
-| Issuer URL | |
+| ClientID | `openshift` |
+| Client Secret | The base64 decoded value of `OU_OIDC_OPENSHIFT_SECRET` in your source secret  |
+| Issuer URL | `https://orchestra.apps.mydomain.com/auth/idp/OpenShiftIdP` *Make sure to replace apps.mydomain.com with your own domain` |
 
 Leave the defaults for everything else and click "Add"
 
