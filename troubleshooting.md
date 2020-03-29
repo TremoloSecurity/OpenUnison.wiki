@@ -1,4 +1,4 @@
-#FAQ and Troubleshooting
+# FAQ and Troubleshooting
 
 ## Kubernetes
 
