@@ -20,7 +20,46 @@ First, update the `orchestra` `openunison` object in the `openunison` namespace 
 to the service account you want to authorize.  Next, create an RBAC role and binding to allow the monitoring stack to query the `openunison-orchestra` `Service`:
 
 ```
-
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    audit2rbac.liggitt.net/version: v0.7.0
+  labels:
+    audit2rbac.liggitt.net/generated: "true"
+    audit2rbac.liggitt.net/user: system-serviceaccount-monitoring-prometheus-k8s
+  name: monitoring-list-services
+  namespace: openunison
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - endpoints
+  - pods
+  - services
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    audit2rbac.liggitt.net/version: v0.7.0
+  labels:
+    audit2rbac.liggitt.net/generated: "true"
+    audit2rbac.liggitt.net/user: system-serviceaccount-monitoring-prometheus-k8s
+  name: monitoring-list-services
+  namespace: openunison
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: monitoring-list-services
+subjects:
+- kind: ServiceAccount
+  name: prometheus-k8s
+  namespace: monitoring
 ```
 
 Finally, create a service monitor in the `monitoring` namespace:
