@@ -6,6 +6,19 @@
 
 ### How do I change OpenUnison's certificates?
 
+OpenUnison's certificate when deployed in Kubernetes is hosted by the Ingress controller, not by the OpenUnison container its self.  When used for the login portal, we want to supply the CA certificate for two reasons:
+
+1. So it can be embedded in the `kubectl` command correctly
+2. So that the dashboard SSO works properly when validating the login process
+
+Before moving forward you'll need:
+
+1. A certificate with subject alternative names for your portal (`OU_HOST` / `network.openunison_host`) and your dashboard (`K8S_DASHBOARD_HOST` / `network.dashboard_host`).  If using impersonation, the impersonation host is needed too (`K8S_API_HOST` / `network.api_server_host`)
+2. The certificate authority (CA) certificate that signed your certificate from #1
+3. Any intermediate certs needed to complete the chain
+
+
+
 ### How do I monitor OpenUnison with Prometheus?
 
 All of the Orchestra portals in https://github.com/OpenUnison have a `/metrics` endpoint that exposes all of the built in Java metrics from the prometheus simple client as well as the number of open sessions.  This endpoint is secured as OpenUnison is part of security and you don't want to leak information about your security systems.  By default, the service account for the Kube Prometheus project (https://github.com/coreos/kube-prometheus) is authorized but that can be changed.
