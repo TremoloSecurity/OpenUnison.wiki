@@ -14,7 +14,7 @@ First, update the `orchestra` `openunison` object in the `openunison` namespace 
 
 ```
   - name: PROMETHEUS_SERVICE_ACCOUNT
-    value: system:serviceaccount:monitoring:prometheus-operator-prometheus
+    value: system:serviceaccount:monitoring:prometheus-k8s
 ```
 
 to the service account you want to authorize.  Next, create an RBAC role and binding to allow the monitoring stack to query the `openunison-orchestra` `Service`:
