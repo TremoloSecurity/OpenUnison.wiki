@@ -130,7 +130,9 @@ spec:
 
 Wait a few minutes, and you should see something similar to this in your openunison logs:
 ```
-
+[2020-04-02 10:21:51,121][XNIO-1 task-10] INFO  AccessLog - [AuSuccess] - metrics - https://10.244.0.20:8443/metrics - username=system:serviceaccount:monitoring:prometheus-k8s,ou=oauth2,o=Tremolo - 20 / oauth2k8s [10.244.0.14] - [fefe1c571fbe12338abf0d5ba2fe4283a4a6d0def]
+[2020-04-02 10:21:51,121][XNIO-1 task-10] INFO  AccessLog - [AzSuccess] - metrics - https://10.244.0.20:8443/metrics - username=system:serviceaccount:monitoring:prometheus-k8s,ou=oauth2,o=Tremolo -
+           [10.244.0.14] - [fefe1c571fbe12338abf0d5ba2fe4283a4a6d0def]
 ```
 You'll also see the metrics available in your Prometheus dashboard.
 
