@@ -4,6 +4,14 @@
 
 ### I can't access the portal after its deployed
 
+### Do I need to use Helm to deploy?
+
+Not entirely.  The Helm charts are mainly for templating.  We're not using any dependency management.  If you're using another management solution or just want to use manifests, use the helm cli to generate a manifest using the `template` option instead of `install`.  As an example, when deploying the OpenUnison operator use `helm template openunison tremolo/openunison-operator --namespace openunison` to generate your manifests that can then be used in your cluster without helm interacting directly with your cluster.
+
+## Making Configuration Changes After Deployment
+
+Once Orchestra is deployed, make updates to the `orchestra` openunison object (`kubectl edit openunison orchestra -n openunison`).  This object is designed to be storable in source control/configuration management.  Whenever you make changes to the `metadata.annotations`, `metadata.labels`, or `spec` sections of this object the operator will update OpenUnison's configuration appropriately and rollout new containers by updating your `Deployment` object.
+
 ### How do I change OpenUnison's certificates?
 
 OpenUnison's certificate when deployed in Kubernetes is hosted by the Ingress controller, not by the OpenUnison container its self.  When used for the login portal, we want to supply the CA certificate for two reasons:
