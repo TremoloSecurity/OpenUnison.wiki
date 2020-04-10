@@ -136,3 +136,30 @@ Wait a few minutes, and you should see something similar to this in your openuni
 ```
 You'll also see the metrics available in your Prometheus dashboard.
 
+### Customizing Orchestra
+
+Orchestra is an application built on OpenUnison with several "opinions" on how you should manage authentication in your cluster.  These opinions my be close to what you need, but not exact.  In order to customize Orchestra you'll need:
+
+1. git
+2. OpenJDK 8
+3. Apache Maven
+4. Docker registry
+
+First, fork the GitHub project from https://github.com/openunison that you want to start with.  Next, make your edits.  To deploy to a local Docker daemon that you want to then use to push to a registry:
+
+```
+mvn clean package
+mvn compile jib:dockerBuild
+docker tag image:version registry/image:version
+docker push registry/image:version
+```
+
+If you have credentials to access a registry remotely and are not running docker locally, you can push the image directly to your registry:
+
+```
+mvn clean package
+export OU_CONTAINER_DEST=registry/image:version
+export OU_REG_USER=registry_user
+export OU_REG_PASSWORD=registry_password
+mvn compile jib:build
+```
