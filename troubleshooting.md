@@ -183,3 +183,77 @@ To deploy OpenUnison in an air-gap environment you need to import for the follow
 |docker.io/tremolosecurity/kubernetes-artifact-deployment:1.1.0|Check certificates, update them as needed|tremolo/openunison-*|`cert_update_image`|
 |docker.io/tremolosecurity/openunison-*|Orchestra Image|tremolo/openunison-*|`image`|
 
+### Istio Ingress
+
+Using OpenUnison with Istio instead of NGINX is supported.  First create a `Gateway` object with a TLS certificate that covers all of the hosts OpenUnison is using.  For instance:
+
+```
+apiVersion: networking.istio.io/v1alpha3
+kind: Gateway
+metadata:
+  name: openunison-gateway
+  namespace: openunison
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 443
+      name: https
+      protocol: HTTPS
+    tls:
+      mode: SIMPLE
+      credentialName: "ou-tls-certificate"
+    hosts:
+    - k8sou.apps.192-168-2-144.nip.io
+    - k8sdb.apps.192-168-2-144.nip.io
+    - k8sapi.apps.192-168-2-144.nip.io
+```
+
+The important parts of this configuration are that `tls` is `SIMPLE`, do NOT use passthrough SSL with sni.  Also, make sure `credentialName` is a `Secret` in the `istio-system` namespace that has a valid certificate and key for the OpenUnison hosts.  Next, create a `DestinationRule` that will tell Istio to send all traffic from the `Gateway` to OpenUnison via TLS and to create a cookie to maintain sticky sessions:
+
+```
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: openunison-tls-rule
+  namespace: openunison
+spec:
+  host: openunison-orchestra
+  trafficPolicy:
+    loadBalancer:
+      consistentHash:
+        httpCookie:
+          name: oustickysession
+          path: /
+          ttl: 0s
+    tls:
+      mode: SIMPLE
+```
+
+Finally, create `VirtualService` that will link the `Gateway` to OpenUnison:
+
+```
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: openunison-orchestra
+  namespace: openunison
+spec:
+  gateways:
+  - openunison-gateway
+  hosts:
+  - k8sou.apps.192-168-2-144.nip.io
+  - k8sdb.apps.192-168-2-144.nip.io
+  - k8sapi.apps.192-168-2-144.nip.io
+  http:
+  - match:
+    - uri:
+        prefix: /
+    route:
+    - destination:
+        host: openunison-orchestra
+        port:
+          number: 443
+```
+
