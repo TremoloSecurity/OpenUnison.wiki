@@ -54,6 +54,28 @@ Continue editing the CR, find the section called `trusted_certificates` (you may
 
 Save and close your editor so the CR can update.  Make sure to update your API servers to use the new certificate.
 
+### Using a Commercially Signed Ingress Certificate
+
+OpenUnison deploy's a self-signed certificate for your Ingress to make it easy to start using.  Most production deployments do not use this certificate but instead use a wildcard or commercially signed certificate.  To stop using the self signed certificate:
+
+1. Delete the `ou-tls-certificate` secret in the `openunison` namespace - `kubectl delete secret ou-tls-certificate -n openunison`
+2. Edit the `orchestra` `openunison` object - `kubectl edit openunison orchestra -n openunison`.  Look for `tls_secret_name: ou-tls-certificate` and delete the entire array entry its a part of:
+```
+      - create_data:
+          ca_cert: true
+          key_size: 2048
+          server_name: k8sou.apps.192-168-159-168.nip.io
+          sign_by_k8s_ca: false
+          subject_alternative_names:
+          - k8sdb.apps.192-168-159-168.nip.io
+        import_into_ks: certificate
+        name: unison-ca
+        tls_secret_name: ou-tls-certificate
+```
+Save and close your editor so the CR can update.  Make sure to update your API server to remove the `--oidc-ca-file` flag if not using impersonation.  Once the OpenUnison pods are redeployed there should no longer see the OpenUnison certificate when you login to the token screen.  Also, the oulogin plugin will work now as well.
+
+
+
 ### How do I monitor OpenUnison with Prometheus?
 
 All of the Orchestra portals in https://github.com/OpenUnison have a `/metrics` endpoint that exposes all of the built in Java metrics from the prometheus simple client as well as the number of open sessions.  This endpoint is secured as OpenUnison is part of security and you don't want to leak information about your security systems.  By default, the service account for the Kube Prometheus project (https://github.com/coreos/kube-prometheus) is authorized but that can be changed.
