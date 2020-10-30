@@ -279,3 +279,31 @@ spec:
           number: 443
 ```
 
+### Supporting Red Hat Marketplace
+
+Red Hat Marketplace doesn't support your Red Hat login information for pulling images.  We're going to update the operator shortly to get around this issue but until then, you can follow this process:
+
+**If you already deployed an OpenUnison instance**
+
+Make a backup of your `openunison` object then delete it to clear it out.  This will make the import easier.
+
+**Copy the OpenShift pull secret into your namespace**
+
+There's a global pull `Secret` stored in the `openshift-config` namespace.  The `ImageStream` can't reference a `Secret` outside it's own namespace.  Assuming you're deploying your OpenUnison into the `openunison` project, run the following command to create the pull `Secret` (if using a different project, go into that project first):
+
+```
+$ oc project openunison
+$ oc get secret pull-secret -n openshift-config -o json | jq -M 'del(.metadata.namespace)' | oc create -f -
+```
+
+Once the `Secret` is created, create your `openunison` object.  The operator will create the `ImageStream` for the builder image and use the correct `Secret` to pull the image.
+
+**Update the pull secret for the `BuildConfig`**
+
+Once `BuildConfig` is created by the operator, it needs to be told to use the `pull-secret` `Secret` to get the builder image from Red Hat.  Assuming your `openunison` object is called `test-openunison` your patch command would be:
+
+```
+$ oc patch buildconfig openunison-test-openunison  -p '{"spec":{"strategy":{"sourceStrategy":{"pullSecret":{"name":"pull-secret"}}}}}'
+```
+
+At this point you can start a new build.
