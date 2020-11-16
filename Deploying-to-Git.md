@@ -186,3 +186,47 @@ spec:
 ```
 
 Update the `Job` per your needs (ie pointing to a local docker repository).
+
+## Cleanup
+
+Add the following job to unison.xml inside of the `<scheduler>` tag:
+
+```
+<job className="com.tremolosecurity.provisioning.jobs.ClearJobs" name="clearJobs" group="management">
+            <!-- When to run the job -->
+          	<cronSchedule
+            seconds="0"
+            minutes="*"
+            hours="*"
+            dayOfMonth="*"
+            month="*"
+            dayOfWeek="?"
+            year="*"
+          />
+          <param name="target" value="k8s" />
+          <param name="uri" value="/apis/batch/v1/namespaces/openunison/jobs" />  
+          <param name="labels" value="jobtype=gitpush" />
+          <param name="workflow" value="deleteNewNSJob" />
+          <param name="runWorkflowAsUsername" value="system" />
+          <param name="runWorkflowAsUsernameAttribute" value="sub" />
+
+            </job>
+```
+
+This will delete completed `Job` objects and their associated `Secret` once a minute.  Add the following workflow as `src/man/webapp/WEB-INF/workflows/deleteNewNSJob.xml`:
+```
+<workflow  name="deleteNewNSJob" label="deleteNewNsJob" description="Delete new namespace job" inList="false" orgid="687da09f-8ec1-48ac-b035-f2f182b9bd1e">
+    <tasks>
+        <customTask className="com.tremolosecurity.provisioning.tasks.DeleteK8sObject">
+            <param name="targetName" value="k8s"/>
+            <param name="kind" value="Secret" />
+            <param name="url" value="/api/v1/namespaces/openunison/secrets/git-secret-$job_labels_forNamespace$" />
+        </customTask>
+        <customTask className="com.tremolosecurity.provisioning.tasks.DeleteK8sObject">
+            <param name="targetName" value="k8s"/>
+            <param name="kind" value="Job" />
+            <param name="url" value="/apis/batch/v1/namespaces/openunison/jobs/$job_name$" />
+        </customTask>
+    </tasks>
+</workflow>
+```
