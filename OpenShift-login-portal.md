@@ -275,3 +275,28 @@ Use this table to fill in the responses:
 Leave the defaults for everything else and click "Add"
 
 It will take a few minutes, but when you logout and try to login again you'll be presented with an option to login via `openunison`.
+
+# Running in Upstream Kubernetes
+
+Running the OpenShift login portal in Kubernetes requires two changes to the OpenUnison object described above:
+
+1.  If your Ingress doesn't have a default certificate for all URLs, add `secret_name` to `spec.hosts[0]` with the name of the `Secret` that holds your TLS secret.
+2. If you want OpenUnison's operator to create a certificate, add the following to `spec.key_store.keys`:
+
+```
+        - create_data:
+          ca_cert: true
+          key_size: 2048
+          server_name: ou.apps.192.168.2.111.nip.io
+          sign_by_k8s_ca: false
+          subject_alternative_names: []
+        import_into_ks: certificate
+        name: unison-ca
+        tls_secret_name: ou-tls-certificate
+``` 
+3.  Add the following to `spec.non_secret_data` to tell openunison it is running in upstream kubernetes:
+
+```
+  - name: HOST_CLUSER
+    value: k8s
+```
